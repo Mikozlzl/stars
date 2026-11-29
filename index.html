@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>two stars</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: #090a0c; color: #d9d9d9; }
+  pre { margin: 0; font:  clamp(7px, 2.15vw, 15px)/1.15 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; user-select: none; }
+</style>
+</head>
+<body>
+<pre id="sky" role="img" aria-label="Two ASCII stars orbiting each other"></pre>
+<script>
+const sky = document.getElementById('sky');
+const width = 64, height = 25;
+const background = [[4,2,'.'],[19,4,'.'],[49,2,'.'],[59,8,'.'],[9,14,'.'],[54,19,'.'],[27,22,'.'],[3,22,'.'],[40,6,'.'],[60,23,'.'],[12,7,'.'],[44,23,'.']];
+const star = ['  |  ', ' -+- ', '--*--', ' -+- ', '  |  '];
+const period = 14000; // milliseconds for one orbit
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function draw(time) {
+  const a = reducedMotion.matches ? 0.55 : time / period * 2 * Math.PI;
+  const grid = Array.from({length: height}, () => Array(width).fill(' '));
+  for (const [x,y,char] of background) grid[y][x] = char;
+  function place(angle) {
+    const x = Math.round((width-1)/2 + 21*Math.cos(angle));
+    const y = Math.round((height-1)/2 + 8*Math.sin(angle));
+    star.forEach((line, row) => [...line].forEach((char, col) => {
+      if (char !== ' ') grid[y+row-2][x+col-2] = char;
+    }));
+  }
+  place(a);
+  place(a + Math.PI);
+  sky.textContent = grid.map(row => row.join('')).join('\n');
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
